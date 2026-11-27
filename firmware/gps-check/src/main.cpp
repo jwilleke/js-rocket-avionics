@@ -31,6 +31,12 @@
 
 #include <Arduino.h>
 
+// Direct wire (default): the module talks on D7. On the carrier the cam XIAO
+// hears the GPS through the LINK_GPS jumper on D1 (#26): build `-e carrier`.
+#ifndef GPS_RX_PIN
+#define GPS_RX_PIN D7
+#endif
+
 static const uint32_t GPS_BAUD  = 9600;   // L76K default
 static const uint32_t REPORT_MS = 2000;
 static const uint32_t SILENT_MS = 3000;   // no bytes this long = say so
@@ -183,7 +189,7 @@ void setup() {
   while (!Serial && millis() - t0 < 3000) {}
 
   // Serial1.begin(baud, config, RX, TX)
-  Serial1.begin(GPS_BAUD, SERIAL_8N1, D7, D6);
+  Serial1.begin(GPS_BAUD, SERIAL_8N1, GPS_RX_PIN, D6);
   bootMs = lastReportMs = millis();
 
   Serial.println("\ngps-check -- L76K-GNSS on D6/D7 at 9600 baud");

@@ -36,6 +36,7 @@
 #include <Wire.h>
 #include <SPI.h>
 #include "esp_camera.h"
+#include "soc/gpio_struct.h"
 #include "FS.h"
 #include "SD.h"
 
@@ -49,6 +50,7 @@ static const char *DEVICE_NAME = "mj-cam";
 static const int PIN_SDA    = 5;    // D4
 static const int PIN_SCL    = 6;    // D5
 static const int PIN_BUZZER = 1;    // D0
+static const int PIN_BUZZER_B = 3;  // D2, GPIO3: the carrier drives the buzzer D0 vs D2, opposite phase (#25)
 
 // microSD on the Sense board, over SPI with CS on GPIO21 -- Seeed's own wiring
 // and the method in their examples. An earlier revision used SD_MMC 1-bit on
@@ -367,16 +369,24 @@ static void step_log() {
 
 // ---- 6. buzzer, two distinguishable tones ----------------------------------
 static void beep(int hz, int ms) {
+  // The carrier puts the buzzer between D0 and D2, driven in opposite phase
+  // (PS1240-buzzer.md). Driving D0 alone leaves D2 floating and the part
+  // silent. D2 is a strapping pin, so it is touched only here, after boot.
   ledcAttach(PIN_BUZZER, hz, 10);
+  ledcAttach(PIN_BUZZER_B, hz, 10);
+  GPIO.func_out_sel_cfg[PIN_BUZZER_B].inv_sel = 1;   // opposite phase to D0
   ledcWrite(PIN_BUZZER, 512);          // 50% duty; a passive piezo needs AC
+  ledcWrite(PIN_BUZZER_B, 512);
   delay(ms);
   ledcWrite(PIN_BUZZER, 0);
+  ledcWrite(PIN_BUZZER_B, 0);
   ledcDetach(PIN_BUZZER);
+  ledcDetach(PIN_BUZZER_B);
   delay(120);
 }
 
 static void step_buzzer() {
-  Serial.println(F("\n[6] buzzer on D0 -- two patterns"));
+  Serial.println(F("\n[6] buzzer on D0+D2 (antiphase) -- two patterns"));
   Serial.println(F("    ARMED  : three short high chirps"));
   for (int i = 0; i < 3; i++) beep(3000, 90);
   delay(400);
