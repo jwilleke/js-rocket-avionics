@@ -28,7 +28,17 @@ A short avionics bay between two tube sections, with a band around its outside, 
 
 __3. One computer, not two cooperating ones.__ Stock Meshtastic on the second XIAO is why the GPS is not saved on the rocket, cannot use its airborne mode, and reports position only every so often, and why the board needs two data-link jumpers whose pins are still undecided ([#26](https://github.com/jwilleke/js-rocket-avionics/issues/26)). One microcontroller running our own firmware could read the GPS directly, log everything, and send altitude and speed over LoRa once or twice a second.
 
-__Keep:__ through-hole modules on a carrier; one battery on a Y-cable with an external charger; the generator-driven layout with its pin and clearance checks, which caught real errors; the buzzer; printed fit mocks before real parts.
+__4. Make the battery path reachable, and prove it on the bench first.__ The battery reaches each XIAO through a hand-soldered pigtail to underside BAT pads, and those pads cannot be probed or reworked once the module is on the carrier. When the lora board would not start on battery, nothing could be measured on its side of the plug. The measurements are in [#41](https://github.com/jwilleke/js-rocket-avionics/issues/41); the lesson is the order of work:
+
+- __Test the power path before drawing the board__: one module, the real battery and connector, an hour under load with a meter on it
+- __Choose the board for its battery connection before its radio__: a board with a battery connector and charger built in (Feather-format boards have a JST socket) needs no soldering to tiny pads
+- __Put a battery connector, a switch and a test point for each board's supply on the carrier__, so the path can be read without taking anything apart. The respin is [#42](https://github.com/jwilleke/js-rocket-avionics/issues/42), not decided
+
+__5. Check polarity with a meter before every first plug-in, and use one keyed connector type.__ JST-PH polarity is not standardised. A new battery arrived with its black lead positive, where the old one's red was, and the Y-cable built for the old one reversed it. Only the meter caught that; colour told nothing. The check is in [LiPo-500mAh.md](../hardware/LiPo-500mAh/LiPo-500mAh.md#the-y-cable).
+
+__6. Make one thing flight-ready before adding the next.__ The rocket flies on ballast alone. Finding the rocket first, then the flight log, then the camera last, since the camera put the most constraints on everything else. And buy what is commodity: a $75 Blue Jay2 records a flight profile, so build only what is unique, which is the camera and the mass budget.
+
+__Keep:__ through-hole modules on a carrier; an external charger; the generator-driven layout with its pin and clearance checks, which caught real errors; the buzzer; printed fit mocks before real parts. __Not kept:__ the Y-cable to underside pads, per lesson 4.
 
 ## What can be bought (researched 2026-10-13)
 
