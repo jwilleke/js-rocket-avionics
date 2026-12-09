@@ -20,5 +20,4 @@ private/
 
 # PlatformIO build output and per-project editor settings
 .pio/
-firmware/*/.vscode/*
-!firmware/*/.vscode/extensions.json
+firmware/*/.vscode/
