@@ -17,3 +17,8 @@ private/
 
 # Purchase invoices carry a home address, card details and order-access links: never commit one
 *invoice*
+
+# PlatformIO build output and per-project editor settings
+.pio/
+firmware/*/.vscode/*
+!firmware/*/.vscode/extensions.json
