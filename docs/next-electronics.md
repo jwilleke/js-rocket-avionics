@@ -38,7 +38,17 @@ __5. Check polarity with a meter before every first plug-in, and use one keyed c
 
 __6. Make one thing flight-ready before adding the next.__ The rocket flies on ballast alone. Finding the rocket first, then the flight log, then the camera last, since the camera put the most constraints on everything else. And buy what is commodity: a $75 Blue Jay2 records a flight profile, so build only what is unique, which is the camera and the mass budget.
 
-__Keep:__ through-hole modules on a carrier; an external charger; the generator-driven layout with its pin and clearance checks, which caught real errors; the buzzer; printed fit mocks before real parts. __Not kept:__ the Y-cable to underside pads, per lesson 4.
+Lessons 7–10 are from the flight-4 bench work (operator, 2026-12-14, [#44](https://github.com/jwilleke/js-rocket-avionics/issues/44)). The design is brittle: almost every electronic part on the carrier was replaced at least once, and any small misstep cost hours.
+
+__7. Leave room to work on the carrier.__ The PCB-carrier is crowded, so joints that needed rework could not be reached. Every joint that might ever be reworked has to be reachable by a person with an iron, not only the battery path of lesson 4.
+
+__8. A charger that charges in reasonable time.__ The XIAO's on-board charger shares its small current with the running lora board and never finishes, so a charge takes on the order of 12 hours ([LiPo-500mAh.md](../hardware/LiPo-500mAh/LiPo-500mAh.md)). Charge off the board, on a charger sized for the battery ([LiPo-charger.md](../hardware/LiPo-charger/LiPo-charger.md)), and do not count on a board's built-in charger.
+
+__9. Ballast in a refillable container, not epoxy.__ The sled's ballast cup expects shot set in epoxy: permanent, fixed at one flight's amount, and poured with the sled pulled, next to the electronics. Build a container into the sled with a small screw or plug, and pour in the shot each flight needs. Put it at the sled's __forward__ end, because ballast at the aft end costs about twice the mass for the same margin ([configurations.md](https://github.com/jwilleke/js-rocket/blob/main/docs/configurations.md#where-the-ballast-goes-and-why-placement-matters)).
+
+__10. A buzzer that can be heard.__ The buzzer on the carrier cannot be heard from outside the nose, which has no sound hole (lesson 2). A buzzer is only worth carrying if a person looking for the rocket can hear it.
+
+__Keep:__ through-hole modules on a carrier; an external charger; the generator-driven layout with its pin and clearance checks, which caught real errors; a buzzer, but one that can be heard (lesson 10); printed fit mocks before real parts. __Not kept:__ the Y-cable to underside pads, per lesson 4; ballast set in epoxy, per lesson 9.
 
 ## What can be bought (researched 2026-10-13)
 
