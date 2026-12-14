@@ -10,6 +10,11 @@
 // detail from D1 (the carrier's LINK_GPS, #26) -- no position, microSD, camera
 // ID. NOT shown: battery voltage -- BAT+/BAT- have no divider (LiPo-500mAh.md).
 //
+// http://192.168.4.1/capture returns one JPEG from the camera, 800 x 600, the
+// same settings as bringup-cam. The camera is started on the first request,
+// not at boot, so the page above works even when the camera does not. Its
+// XCLK uses LEDC timer 3 / channel 7, clear of the buzzer's ledcAttach.
+//
 // Sign of life without Wi-Fi: orange LED (GPIO21) double-blinks every 2 s, and
 // the buzzer chirps 1 at boot, 2 when the AP is up, 3 every 5 s. GPIO21 is also
 // the SD card's chip select on the Sense board; the LED is blinked only while
@@ -24,6 +29,7 @@
 #include <SD.h>
 #include "esp_system.h"
 #include "soc/gpio_struct.h"
+#include "esp_camera.h"
 
 static const int PIN_SDA = 5;      // D4
 static const int PIN_SCL = 6;      // D5
@@ -160,6 +166,44 @@ static void checkCamera() {
   camInfo = "NO ANSWER (ribbon, or not the Sense board)";
 }
 
+// ---- /capture: one JPEG, camera started on first use ----
+static bool camStarted = false;
+static String camErr;
+static bool startCamera() {
+  if (camStarted) return true;
+  ledcDetach(10);                 // release the ID check's XCLK
+  Wire1.end();                    // and its SCCB pins; the camera driver takes both
+  camera_config_t c = {};
+  c.ledc_channel = LEDC_CHANNEL_7;
+  c.ledc_timer   = LEDC_TIMER_3;
+  c.pin_d0 = 15; c.pin_d1 = 17; c.pin_d2 = 18; c.pin_d3 = 16;
+  c.pin_d4 = 14; c.pin_d5 = 12; c.pin_d6 = 11; c.pin_d7 = 48;
+  c.pin_xclk = 10; c.pin_pclk = 13; c.pin_vsync = 38; c.pin_href = 47;
+  c.pin_sccb_sda = 40; c.pin_sccb_scl = 39;
+  c.pin_pwdn = -1; c.pin_reset = -1;
+  c.xclk_freq_hz = 20000000;
+  c.frame_size   = FRAMESIZE_SVGA;
+  c.pixel_format = PIXFORMAT_JPEG;
+  c.grab_mode    = CAMERA_GRAB_LATEST;
+  c.fb_location  = CAMERA_FB_IN_PSRAM;
+  c.jpeg_quality = 12;
+  c.fb_count     = 2;
+  esp_err_t err = esp_camera_init(&c);
+  if (err != ESP_OK) { camErr = "esp_camera_init failed: 0x" + String(err, HEX) + (psramFound() ? "" : " (no PSRAM)"); return false; }
+  camStarted = true;
+  return true;
+}
+static void capture() {
+  if (!startCamera()) { server.send(500, "text/plain", camErr); return; }
+  camera_fb_t *fb = esp_camera_fb_get();          // first frame after start can be stale
+  if (fb) esp_camera_fb_return(fb);
+  fb = esp_camera_fb_get();
+  if (!fb) { server.send(500, "text/plain", "no frame from the camera"); return; }
+  server.sendHeader("Cache-Control", "no-store");
+  server.send_P(200, "image/jpeg", (const char *)fb->buf, fb->len);
+  esp_camera_fb_return(fb);
+}
+
 static const char *resetName(esp_reset_reason_t r) {
   switch (r) {
     case ESP_RST_POWERON: return "POWER-ON (clean start)";
@@ -204,6 +248,7 @@ static void page() {
   }
 
   s += "\n== OV3660 camera  (SCCB 0x3C) ==\n" + camInfo + "\n";
+  s += "picture      <a href=/capture>/capture</a>" + String(camStarted ? "  (camera running)" : "") + "\n";
   s += "\n== microSD card ==\n" + sdInfo + "\n";
   s += "</pre>";
   server.send(200, "text/html", s);
@@ -222,6 +267,7 @@ void setup() {
   WiFi.mode(WIFI_AP);
   WiFi.softAP("cam-check");            // open, no password: bench only
   server.on("/", page);
+  server.on("/capture", capture);
   server.begin();
   chirp(2);                       // access point is up
 }
