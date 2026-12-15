@@ -92,11 +92,9 @@ Both copies are the same part — `Model: XIAO-ESP32-S3`, `FCC ID: Z4T-XIAOESP32
 
 ## Things that will catch you
 
-__The BAT pads are not on the castellated edge__, so the battery cannot reach this board through the headers. A soldered pigtail runs from the carrier's JST to those pads — and __solder the pigtail before the expansion board goes on__, because the pads are inaccessible afterwards.
+__This board is fed through its `5V` pin, not its BAT pads__ (operator, 2026-12-14, [#41](https://github.com/jwilleke/js-rocket-avionics/issues/41)). Through its BAT pigtail it lost ~1 V and would not boot on battery; the pigtail is still soldered on and stays unplugged. Its ground comes back through the carrier, so __it runs only while XIAO-ESP32S3-cam's battery lead is plugged in__. Wiring: [Distribution](../LiPo-500mAh/LiPo-500mAh.md#distribution).
 
-__On battery power there is no voltage on the 5V pin__, so nothing can be fed from this board's 5V rail.
-
-__Both XIAO chargers sit in parallel on one battery — charge through one USB port at a time.__
+__Never plug USB into this board with the battery connected.__ Its `5V` pin is wired to the battery's + lead, so USB 5 V would go straight onto the battery with no charger in between. Flash and test it with the battery unplugged — [One charger on the battery](../LiPo-500mAh/LiPo-500mAh.md#one-charger-on-the-battery).
 
 > __This module's USB-C is not used in the flight build__ (operator, 2026-09-08). Service goes through the [Sense stack](../XIAO-ESP32S3-cam/XIAO-ESP32S3-cam.md) instead, because __this module runs stock Meshtastic and nothing else__ ([the firmware rule](#firmware--stock-meshtastic-only-updated-on-purpose-frozen-for-flight)) — which is the whole reason there are two of them. Its port is reachable only by taking the nose apart. See [PCB-carrier.md](../PCB-carrier/PCB-carrier.md#usb-ports). The battery is charged on its own charger — [LiPo-charger.md](../LiPo-charger/LiPo-charger.md).
 

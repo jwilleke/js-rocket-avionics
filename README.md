@@ -101,11 +101,11 @@ The same staleness once reached the barometer: __BMP390 → BMP388__, settled on
 
 ## Battery — read before assembling
 
-__BAT+/BAT− are underside pads on the XIAO__, not brought out to the castellated edge, so the battery cannot reach a XIAO through the headers. The battery reaches each XIAO through a __Y-cable__, off the board, and a short __soldered pigtail__ on its BAT pads.
+__BAT+/BAT− are underside pads on the XIAO__, not brought out to the castellated edge, so the battery cannot reach a XIAO through the headers. The battery reaches XIAO-ESP32S3-cam through a __Y-cable__, off the board, and a short __soldered pigtail__ on its BAT pads. __XIAO-ESP32S3-lora is fed through its `5V` pin__ from the Y-cable's other leg, because its BAT path dropped ~1 V; its ground comes back through the carrier ([Distribution](hardware/LiPo-500mAh/LiPo-500mAh.md#distribution), [#41](https://github.com/jwilleke/js-rocket-avionics/issues/41)).
 
 - __Solder the pigtails before the XIAO goes onto its headers.__ The board, not the expansion board, is what covers the pads.
-- __On battery power there is no voltage on the 5V pin__ — nothing can be fed from a XIAO's 5V rail.
-- Both XIAO chargers sit in parallel on one battery. __Charge through one USB port at a time__, and read [why that is not sufficient on its own](hardware/LiPo-500mAh/LiPo-500mAh.md#two-chargers-on-one-battery).
+- __XIAO-ESP32S3-cam's `5V` pin has no voltage on battery power__ — nothing can be fed from it.
+- __Never plug USB into XIAO-ESP32S3-lora with the battery connected__ — USB 5 V would go straight onto the battery. Fill the battery on the [LiPo charger](hardware/LiPo-charger/LiPo-charger.md); USB into XIAO-ESP32S3-cam only holds it at about 3.89 V ([why](hardware/LiPo-500mAh/LiPo-500mAh.md#one-charger-on-the-battery)).
 - __The battery is not on the board.__ A Y-cable joins it to both XIAOs' pigtails ([LiPo-500mAh.md](hardware/LiPo-500mAh/LiPo-500mAh.md#the-y-cable)). Check every new cable's polarity with a meter; reversing a LiPo into a XIAO destroys it.
 
 ## No RF on this board

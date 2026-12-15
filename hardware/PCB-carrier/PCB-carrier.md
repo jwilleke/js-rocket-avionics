@@ -73,17 +73,18 @@ Looking forward, 270° down; r from the sled's centre line. __The board's low fa
 
 | Rail | Volts | Where it comes from | On the carrier? |
 |---|---|---|---|
-| __USB__ | __5.0__ | A USB-C lead, only while one is plugged in | __No.__ Neither XIAO's `5V` pin is connected. On battery power there is no voltage on it |
-| __Battery__ | __3.7 nominal__ | The [LiPo](../LiPo-500mAh/LiPo-500mAh.md), through a __Y-cable__ to each XIAO's pigtail on its underside __BAT pads__ | __No.__ The pigtails only lace through anchor holes, which carry no net (operator, 2026-10-11, [#30](https://github.com/jwilleke/js-rocket-avionics/issues/30)) |
+| __USB__ | __5.0__ | A USB-C lead, only while one is plugged in | __No.__ XIAO-ESP32S3-cam's `5V` pin is not connected; on battery power there is no voltage on it. XIAO-ESP32S3-lora's `5V` pin carries the battery (next row): __never USB into it with the battery connected__ |
+| __Battery__ | __3.7 nominal__ | The [LiPo](../LiPo-500mAh/LiPo-500mAh.md), through a __Y-cable__: one leg to XIAO-ESP32S3-cam's pigtail on its underside __BAT pads__, the other leg's + by a wire soldered to XIAO-ESP32S3-lora's __`5V` pin__ on the back face ([#41](https://github.com/jwilleke/js-rocket-avionics/issues/41)) | __Ground only.__ The `5V` wire is on the header pin, not a carrier net. XIAO-ESP32S3-lora's battery − is the carrier's ground copper, tied to battery − by XIAO-ESP32S3-cam's lead, so XIAO-ESP32S3-lora runs only while that lead is plugged in ([Distribution](../LiPo-500mAh/LiPo-500mAh.md#distribution)) |
 | __Logic__ | __3.3__ | Each XIAO's own regulator | __Yes__ — see below |
 
 __One regulator per load.__ XIAO-ESP32S3-cam's `3V3` feeds the +3V3 plane and the sensors. XIAO-ESP32S3-lora's `3V3` feeds only the L76K-GNSS, on its own net, `+3V3_LORA`, __kept off the plane__, so no two regulators are ever paralleled. The carrier has no regulator of its own.
 
 ```text
-  LiPo 3.7 V -- lead aft, to below the sled -- Y-cable --+-- pigtail --> XIAO-ESP32S3-cam  BAT pads
-                (unplugs there for the charger)          +-- pigtail --> XIAO-ESP32S3-lora BAT pads
-                                                          (off the board; each pigtail laces through
-                                                           its anchor holes behind its XIAO)
+  LiPo 3.7 V -- lead aft, to below the sled -- Y-cable --+-- pigtail -----> XIAO-ESP32S3-cam  BAT pads
+                (unplugs there for the charger)          +-- + only, wire -> XIAO-ESP32S3-lora 5V pin
+                                                          (its - taped over; XIAO-ESP32S3-lora's
+                                                           ground comes back through the carrier's
+                                                           GND copper to XIAO-ESP32S3-cam's lead)
   XIAO-ESP32S3-cam  3V3 --> +3V3 plane --> LSM6DSO32, BMP388 (BMP388 CS tied high: I2C, #19)
   XIAO-ESP32S3-lora 3V3 --> +3V3_LORA  --> L76K-GNSS
 ```
@@ -102,7 +103,7 @@ __XIAO-ESP32S3-cam's USB-C is the service port.__ It is the Sense stack, the onl
 
 __XIAO-ESP32S3-lora's USB-C is for flashing and testing on the bench.__ It runs [stock Meshtastic and nothing else](../XIAO-ESP32S3-lora/XIAO-ESP32S3-lora.md#firmware--stock-meshtastic-only-updated-on-purpose-frozen-for-flight), and nothing on the carrier is fed from it. Plugged in, it runs from its own USB and beacons as normal. Turned 90°, its port is reachable with the module soldered down.
 
-__USB into one XIAO at a time, never both__ — [Two chargers on one battery](../LiPo-500mAh/LiPo-500mAh.md#two-chargers-on-one-battery).
+__With the battery connected, USB goes into XIAO-ESP32S3-cam only.__ XIAO-ESP32S3-lora's `5V` pin is wired to the battery, so its USB is for the bench with the battery unplugged — [One charger on the battery](../LiPo-500mAh/LiPo-500mAh.md#one-charger-on-the-battery).
 
 ## Build rules
 

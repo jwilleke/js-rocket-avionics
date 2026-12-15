@@ -49,7 +49,7 @@ __Charging, measured on the bench__ (2026-09-12), through XIAO-ESP32S3-cam's USB
 | 17:32 | 3.64 V — ~15–20% |
 | 18:43 | __3.83 V__ — ~55%, after ~2 h 20 min of charging: ~115 mA × 2.3 h ≈ 270 mAh, which fits |
 
-__Empty to full is about 4.5 hours__ at that rate, the slow top-off included. With XIAO-ESP32S3-lora also drawing, it does not charge at all — so XIAO-ESP32S3-lora draws __more than ~115 mA__ ([Two chargers on one battery](#two-chargers-on-one-battery)).
+__Empty to full is about 4.5 hours__ at that rate, the slow top-off included. With XIAO-ESP32S3-lora also drawing, it levels off at __about 3.89 V__ and never fills ([One charger on the battery](#one-charger-on-the-battery)).
 
 __Runtime, timed from full__ (2026-09-12): charged to __4.17 V__, both boards on it through the harness, XIAO-ESP32S3-cam running `soak-power` flat out and XIAO-ESP32S3-lora sending a Range Test packet every 15 s. __XIAO-ESP32S3-cam browned out after 6 161 s — 102.7 minutes__ — then restarted over twenty times as the battery collapsed ([#8](https://github.com/jwilleke/js-rocket-avionics/issues/8)). About 290 mA average.
 
@@ -69,11 +69,16 @@ What that decides on this side:
 
 ## Distribution
 
-The battery plugs into a __Y-cable__, and the Y's two legs plug into the __soldered pigtails__ on each XIAO's underside BAT pads (operator, 2026-10-11). Nothing battery-side touches the carrier's copper; the pigtails only lace through anchor holes. The pigtails are forced, not chosen: __BAT+/BAT− are not on the castellated edge__, so the battery cannot reach a XIAO through the headers.
+The battery plugs into a __Y-cable__. One leg plugs into the __soldered pigtail__ on XIAO-ESP32S3-cam's underside BAT pads (operator, 2026-10-11). The pigtail is forced, not chosen: __BAT+/BAT− are not on the castellated edge__, so the battery cannot reach a XIAO through the headers.
+
+__XIAO-ESP32S3-lora is fed through its `5V` header pin, not its BAT pads__ (operator, 2026-12-14, [#41](https://github.com/jwilleke/js-rocket-avionics/issues/41)). Through its BAT pads it lost ~1 V and would not boot, and the pads are under the soldered-down module, so they cannot be reworked. The Y-cable's other leg feeds the `5V` pin by a wire soldered on the carrier's back face: __+ only__, its − taped over. XIAO-ESP32S3-lora's own BAT pigtail stays unplugged.
+
+- __Ground reaches XIAO-ESP32S3-lora through the carrier's ground copper__, from XIAO-ESP32S3-cam's battery lead. So __XIAO-ESP32S3-lora runs only while XIAO-ESP32S3-cam's lead is plugged in__
+- __It runs to the bottom of the battery.__ On battery alone it beaconed from 3.66 V down to 3.38 V, where the run was stopped to protect the battery (2026-12-14). The drop from the `5V` pin to its regulator does not stop it
 
 - __Solder the pigtails before the XIAO goes onto its headers.__ Not before the expansion board — that mates to the *front* face and never covers the pads. What covers them is the __carrier__, at the header's 2.50 mm, and the breadboard does the same on the bench. Faces and evidence in [XIAO-ESP32S3-cam.md](../XIAO-ESP32S3-cam/XIAO-ESP32S3-cam.md#which-face-carries-what--settled-off-seeeds-two-drawings-and-the-stack-itself)
-- __Both XIAO chargers sit in parallel on one battery — charge through one USB port at a time.__ This avoids adding a charge IC. It breaks a general rule on purpose, and one port at a time is necessary but not sufficient — see [Two chargers on one battery](#two-chargers-on-one-battery)
-- __On battery power there is no voltage on the 5V pin__
+- __Never plug USB into XIAO-ESP32S3-lora with the battery connected.__ Its `5V` pin is wired to the battery's + lead, so USB 5 V would go straight onto the battery with no charger in between. Flash and test it with the battery unplugged — [One charger on the battery](#one-charger-on-the-battery)
+- __XIAO-ESP32S3-cam's `5V` pin has no voltage on battery power__ — nothing can be fed from it
 - __Reversing a LiPo into a XIAO destroys it__ — [design.md](../../docs/design.md) requires the pigtail polarity be silkscreened. Seeed's wiki: __BAT− is the pad nearer the USB-C__
 - __The battery is mechanically restrained, never hangs off its lead.__ On the sled that is the cage and tape. __A plug is a connector, not a mount__
 
@@ -81,29 +86,28 @@ The battery plugs into a __Y-cable__, and the Y's two legs plug into the __solde
 
 ![The bench join harness: one JST plug for the battery, soldered and heat-shrunk into two plugs, one for each XIAO's pigtail](pigtail-joinharness.jpg)
 
-__Built for the bench on 2026-09-12, and the flight harness from 2026-10-11__ (operator): one plug takes the battery, and two plugs take the XIAOs' pigtails. Each joint is under its own heat-shrink. The carrier never had to carry the battery after all.
+__Built for the bench on 2026-09-12, and the flight harness from 2026-10-11__ (operator): one plug takes the battery, and two plugs take the XIAOs' pigtails. Each joint is under its own heat-shrink. The carrier never had to carry the battery after all. Since 2026-12-14 only XIAO-ESP32S3-cam's leg goes to a pigtail; the other leg's + feeds XIAO-ESP32S3-lora's `5V` pin ([Distribution](#distribution)).
 
 > __The battery's JST and the XIAO pigtails' JSTs are wired opposite ways.__ Mated as bought, red met black. The harness is built with its wires crossed to correct it, and was checked with a meter — 3.95 V at each XIAO plug, red positive. __JST-PH housings do not fix a polarity__, and two parts that both look right can disagree. Check with a meter, every new cable — the charger's plug too ([LiPo-charger.md](../LiPo-charger/LiPo-charger.md#check-the-polarity-before-the-first-charge)).
 
-### Two chargers on one battery
+### One charger on the battery
 
-__The general rule is: do not parallel two boards' BAT pads onto one pack, because each board has its own charger.__ This design breaks it deliberately. Both XIAOs' BAT pads are wired to the one battery, which saves a charge IC and the ~8 g of a second battery. So the rule is not "don't", it is __what has to hold for it to be safe__.
+__Only XIAO-ESP32S3-cam's charger is on the battery.__ Until 2026-12-14 both XIAOs' BAT pads were, which put two chargers in parallel on one pack. XIAO-ESP32S3-lora is now fed through its `5V` pin ([Distribution](#distribution)), which is its charger's input, not its output.
 
-The charger is an __SGM40567-4.2__ on each XIAO, a linear charger with a 4.2 V limit. Seeed's wiki gives __50 mA fast / 3.8 mA trickle__ for the plain XIAO ESP32S3 and __100 mA / 0.9 mA__ for the Sense. These are unverified here: the part number is from Seeed's forum, not read off the schematic.
+The charger is an __SGM40567-4.2__, a linear charger with a 4.2 V limit. Seeed's wiki gives __100 mA fast / 0.9 mA trickle__ for the Sense. This is unverified here: the part number is from Seeed's forum, not read off the schematic.
 
-__Both USB ports at once is the case the rule exists for.__ Two chargers push into one battery, and each one sees only its own current, so neither knows the true state of the pack. The carrier keeps the two `5V` pins apart ([PCB-carrier.md](../PCB-carrier/PCB-carrier.md)), so one cable never switches on both chargers. Only a second cable does. __Never plug in both, on the bench or in the rocket.__
+__Never plug USB into XIAO-ESP32S3-lora with the battery connected.__ Its `5V` pin is wired to the battery's + lead, so USB 5 V would go straight onto the battery with no charger in between. That is the one way this wiring can hurt the battery. Flash and test XIAO-ESP32S3-lora with the battery unplugged.
 
-__One port at a time removes that fight. It does not make charging normal, because the other board keeps running.__ Charging through [XIAO-ESP32S3-cam](../XIAO-ESP32S3-cam/XIAO-ESP32S3-cam.md), the service port, leaves XIAO-ESP32S3-lora powered from the battery. Its whole draw (ESP32-S3, Wio-SX1262, L76K) flows through the cam's charger along with the charge current. Three consequences:
+__Charging through XIAO-ESP32S3-cam's USB-C, the service port, leaves XIAO-ESP32S3-lora running from the battery.__ Its whole draw (ESP32-S3, Wio-SX1262, L76K) comes out of the cam's charger along with the charge current. Two consequences:
 
-- __Net charge may be near zero.__ The charger supplies ~100 mA in total. What reaches the battery is that minus XIAO-ESP32S3-lora's running draw, which has never been measured on its own. The [L76K](../L76K-GNSS/L76K-GNSS.md#pinout--from-seeeds-schematic-not-the-listing) alone is __41 mA__ by its datasheet, before the ESP32-S3 and the radio. Against a ~300 mA total for both boards, the lora side could take most of the 100 mA
-- __The charger never terminates.__ It stops when its current falls below 0.9 mA, and XIAO-ESP32S3-lora's draw keeps it far above that. So the battery sits at 4.2 V for as long as the cable is in, and __the red LED never goes out__. The usual "charged" signal does not exist in this configuration
-- __It cannot overcharge.__ The 4.2 V limit is the charger's own and still holds. So the failure is a battery that does not fill, or ages from sitting at 4.2 V. It is not a fire
+- __It levels off at about 3.89 V__, roughly 60%, and never fills (operator, 2026-12-15, [#41](https://github.com/jwilleke/js-rocket-avionics/issues/41)). The charger's output and the boards' draw balance there. The external charger takes the same battery to __4.2 V__
+- __The charger never terminates__, so its red LED never goes out. The usual "charged" signal does not exist here. It cannot overcharge: the 4.2 V limit is the charger's own
 
-__Measured, 2026-09-12 — it does not charge.__ No meter could go in series at the JSTs, so it was measured by resting voltage instead: XIAO-ESP32S3-cam on USB, both boards on the battery, XIAO-ESP32S3-lora running Meshtastic. Over __1 h 25 min the battery fell from 3.5 V to 3.4 V__ — XIAO-ESP32S3-lora's draw exceeds the ~100 mA the charger gives ([#8](https://github.com/jwilleke/js-rocket-avionics/issues/8)).
+Before the `5V` wire it did not charge at all: on 2026-09-12, both boards on their BAT pads, the battery fell from 3.5 V to 3.4 V in 1 h 25 min of "charging" ([#8](https://github.com/jwilleke/js-rocket-avionics/issues/8)).
 
 __So the battery is charged on its own__, unplugged from both XIAOs — [LiPo-charger.md](../LiPo-charger/LiPo-charger.md) ([#30](https://github.com/jwilleke/js-rocket-avionics/issues/30), under the charging epic [#32](https://github.com/jwilleke/js-rocket-avionics/issues/32)).
 
-__A second trap found the same day: the Y-cable joins both boards' BAT pads, so USB into either XIAO powers both.__ Unplugging one board's USB does not power it down while the other is plugged in — which is why the microSD, jammed by a reset mid-write, stayed jammed until both were out.
+__USB into XIAO-ESP32S3-cam with the battery connected powers both boards.__ Unplugging its USB does not power the stack down while the battery is in — which is why the microSD, jammed by a reset mid-write, stayed jammed until everything was unplugged (2026-09-12).
 
 ### The pigtail is the fragile part, and the solder joint must not be the anchor
 

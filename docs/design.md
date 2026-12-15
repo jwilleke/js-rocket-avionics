@@ -18,7 +18,7 @@ Related: [BOM.md](BOM.md) (parts and masses) · [shopping-list.md](shopping-list
 | Barometric static port | __Dropped__ | See below |
 | Apogee method | __Inertial primary__; GPS anchor by __offline timestamp merge__, not real time | The cost of putting GPS on the stock-Meshtastic board |
 | Flight log storage | __Buffer in PSRAM, and write it to the card in slices as it goes__ (operator, 2026-09-12) | The sampler never writes the card itself — a separate writer task does, so a card stall delays the slice, never a sample |
-| Power | __One battery__ through a __Y-cable__, off the board, to each XIAO's __underside BAT pads by soldered pigtail__. __Charge through one USB port at a time__ | BAT is not on the castellated edge, so it cannot come through the headers. Avoids adding a charge IC |
+| Power | __One battery__ through a __Y-cable__, off the board, to XIAO-ESP32S3-cam's __underside BAT pads by soldered pigtail__ and to XIAO-ESP32S3-lora's __`5V` pin__ ([#41](https://github.com/jwilleke/js-rocket-avionics/issues/41)). __Never USB into XIAO-ESP32S3-lora with the battery connected__ | BAT is not on the castellated edge, so it cannot come through the headers. Avoids adding a charge IC |
 | Arming | __In the battery line__, not on a GPIO — and __flight 3 flies without one__ (2026-09-08). Mechanism and status: [Arming-switch.md](../hardware/Arming-switch/Arming-switch.md) | Physically cuts power; zero pins; cuts both modules at once. Deferred rather than replaced: __nothing else takes the role__ |
 | Antennas | __Both off-board on U.FL__ — GPS patch forward-facing; LoRa a flat strip on the back of the sled, the web's outer face, at the PORT end ([Antennas.md](../hardware/Antennas/Antennas.md)) | A GPS patch needs a 30–40 mm ground plane; a 24 mm board never will be |
 
@@ -98,10 +98,10 @@ __It plugs onto the XIAO's own 14 pads rather than presenting a header to the ca
 
 __BAT+/BAT− are underside pads on the XIAO__ (footprint pads 16/17, 2.3 × 1.3 mm at x = −4.5), not brought out to the castellated edge — so the battery __cannot__ reach a XIAO through the headers.
 
-- The battery plugs into a __Y-cable__ whose legs plug into short __soldered pigtails__ on each XIAO's BAT pads; nothing battery-side is on the board ([LiPo-500mAh.md](../hardware/LiPo-500mAh/LiPo-500mAh.md#the-y-cable)).
+- The battery plugs into a __Y-cable__: one leg to a short __soldered pigtail__ on XIAO-ESP32S3-cam's BAT pads, the other to XIAO-ESP32S3-lora's `5V` pin ([Distribution](../hardware/LiPo-500mAh/LiPo-500mAh.md#distribution)).
 - __Solder those pigtails before the XIAO goes onto its headers.__ The carrier, not the expansion board, is what covers the pads.
-- __On battery power there is no voltage on the 5V pin__, so nothing can be fed from a XIAO's 5V rail.
-- Both XIAO chargers sit in parallel on one battery. __Charge through one USB port at a time__ — and [one port at a time is not sufficient on its own](../hardware/LiPo-500mAh/LiPo-500mAh.md#two-chargers-on-one-battery).
+- __XIAO-ESP32S3-cam's `5V` pin has no voltage on battery power__, so nothing can be fed from it.
+- __Never USB into XIAO-ESP32S3-lora with the battery connected__ — [One charger on the battery](../hardware/LiPo-500mAh/LiPo-500mAh.md#one-charger-on-the-battery).
 
 ### Arming
 

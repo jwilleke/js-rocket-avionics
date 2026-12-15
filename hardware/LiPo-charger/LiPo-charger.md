@@ -15,7 +15,7 @@ Part number and vendor are in [BOM.md](../../docs/BOM.md).
 
 ## Where the battery is unplugged
 
-__The battery's plug is reached through the nosecone adapter, slightly below the sled.__ On the rocket as built, the battery's lead goes to a Y-connector, and each branch goes to a JST soldered to one XIAO's underside BAT pads. The battery comes off the Y there. __The sled is not pulled to charge.__
+__The battery's plug is reached through the nosecone adapter, slightly below the sled.__ On the rocket as built, the battery's lead goes to a Y-connector: one branch to XIAO-ESP32S3-cam's BAT pigtail, the other to XIAO-ESP32S3-lora's `5V` pin ([Distribution](../LiPo-500mAh/LiPo-500mAh.md#distribution)). The battery comes off the Y there. __The sled is not pulled to charge.__
 
 ## Check the polarity before the first charge
 
@@ -38,4 +38,4 @@ __If they do not match, do not plug it in.__ Once a charger has passed, mark its
 
 __Do not leave it charging unattended__, and do not charge a battery that is puffed or damaged.
 
-__USB into a XIAO is not a way to charge.__ With the battery on the harness, XIAO-ESP32S3-cam's built-in charger does run — it cannot be turned off — but at ~115 mA it loses to XIAO-ESP32S3-lora's draw, and the battery goes down, not up ([Two chargers on one battery](../LiPo-500mAh/LiPo-500mAh.md#two-chargers-on-one-battery)). That is harmless, and it is not charging.
+__USB into a XIAO does not fill the battery.__ Through XIAO-ESP32S3-cam's USB-C, with both boards running, it levels off at about 3.89 V; this charger takes it to 4.2 V. USB into XIAO-ESP32S3-lora with the battery connected is not allowed at all — [One charger on the battery](../LiPo-500mAh/LiPo-500mAh.md#one-charger-on-the-battery).

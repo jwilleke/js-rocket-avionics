@@ -52,7 +52,7 @@ __Each XIAO is on its own 30-row A–J board__, seated across the centre channel
 Two consequences worth stating, because "rail" now means two different things:
 
 - __Each board's rails carry its own XIAO's 3V3.__ The cam board's feed the sensors; the lora board's feed only the L76K. Do not run a jumper between the two boards' rails: the only intended path between the stacks is the battery junction, and a second one turns a measurement into a guess when [#8](https://github.com/jwilleke/js-rocket-avionics/issues/8) looks for sag
-- __The grounds are common through the battery junction.__ That is what makes a shared-battery brownout measurable at all. __With the battery connected, USB goes into one board only, never both__ — two chargers on one battery is the case [LiPo-500mAh.md](../hardware/LiPo-500mAh/LiPo-500mAh.md#two-chargers-on-one-battery) rules out
+- __The grounds are common through the battery junction.__ That is what makes a shared-battery brownout measurable at all. __With the battery connected, USB goes into one board only, never both__ — two chargers on one battery is the case [LiPo-500mAh.md](../hardware/LiPo-500mAh/LiPo-500mAh.md#one-charger-on-the-battery) explains
 
 __Both XIAOs are bare in the photograph__, which is the moment to check item 3 below: the `BAT` pads are reachable now and will not be once the expansion boards go on.
 
